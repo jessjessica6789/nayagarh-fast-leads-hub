@@ -335,3 +335,18 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# GOOGLE_SEARCH_CONSOLE_INJECTION
+from pathlib import Path as _GSCPath
+import re as _GSCRe
+_gsc_tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" />'
+_gsc_count = 0
+for _gsc_file in _GSCPath("dist").rglob("*.html"):
+    _gsc_html = _gsc_file.read_text(encoding="utf-8")
+    if "bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" not in _gsc_html:
+        _gsc_html, _gsc_n = _GSCRe.subn(r"</head>", _gsc_tag + "</head>", _gsc_html, count=1, flags=_GSCRe.I)
+        if _gsc_n:
+            _gsc_file.write_text(_gsc_html, encoding="utf-8")
+            _gsc_count += 1
+print("Google verification added to", _gsc_count, "HTML pages")
