@@ -265,7 +265,7 @@ def paged(prefix, title, rows, made, size=80):
 def main():
     rows = load()
     shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
-    data_date = os.environ.get("DATA_DATE") or datetime.date.fromtimestamp(os.path.getmtime(CSV_PATH)).isoformat()
+    data_date = os.environ.get("DATA_DATE") or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).date().isoformat()
     write("config.js", "window.NYG=" + json.dumps(CFG, indent=2) + ";\n")
     write("app.js", JS); write("styles.css", CSS)
     cats, svcs, locs = defaultdict(list), defaultdict(list), defaultdict(list)
