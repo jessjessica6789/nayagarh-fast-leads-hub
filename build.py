@@ -167,7 +167,13 @@ var theme=C.defaultTheme;try{theme=localStorage.getItem('nygTheme')||theme}catch
 function setTheme(t){theme=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('nygTheme',t)}catch(_){}}
 setTheme(theme);
 $('#theme').onclick=function(){setTheme(theme==='dark'?'light':'dark')};
-var f=$('#today');if(f)f.textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+var now=new Date();
+var fmt={timeZone:'Asia/Kolkata',day:'numeric',month:'long',year:'numeric'};
+var label=new Intl.DateTimeFormat('en-IN',fmt).format(now);
+var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+var iso=parts.find(function(x){return x.type==='year'}).value+'-'+parts.find(function(x){return x.type==='month'}).value+'-'+parts.find(function(x){return x.type==='day'}).value;
+var f=$('#today');if(f)f.textContent=label;
+var r=$('#rates-updated');if(r){r.textContent=label;r.setAttribute('datetime',iso);}
 $$('.pill').forEach(function(b){b.onclick=function(){pick=+b.dataset.i;$$('.pill').forEach(function(o){o.setAttribute('aria-pressed',o===b)})}});
 if(P)$('#send').onclick=function(){window.location.href=wa(C.leadWhatsappNumber,tap2())};
 var q=$('#find');
@@ -224,7 +230,7 @@ def page(r, related, data_date):
     table = "".join(f'<tr><td>{e(n)}</td><td>{money(v)}</td><td data-price="{v}">{money(max(0, v-d))}</td></tr>' for n, v in r["pk"])
     save = min(100, round(100 * min(d, low) / low))
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(clip(a, 900))}</p></details>" for q, a in r["faqs"])
-    body = f"""<p class="fresh">Today: <span id="today"></span>. Rates last updated: {e(data_date)}.</p>
+    body = f"""<p class="fresh">Today: <span id="today"></span>. Rates last updated: <time id="rates-updated" datetime="{e(data_date)}">{e(data_date)}</time>.</p>
 <section class="box wide"><p class="mute"><a href="index.html">Home</a> / <a href="hub-{r['cslug']}.html">{e(c)}</a></p><h1>{e(h1)}</h1>
 <h2>AI &amp; Local Rate Quick-Summary</h2><p class="summary">{e(clip(capsule, 600))}</p>
 <a class="cta" data-tap1 href="{e(static)}">Tap 1: Instant WhatsApp Callback (Get <span data-off>₹{d}</span> OFF)</a>
@@ -306,7 +312,7 @@ def main():
         g = [r for l, v in locs.items() if t.lower() in l.lower() for r in v]
         if g: towns += f'<li><a href="{paged("area-" + slugify(t), t + " service rates", g, made)}">{t}</a></li>'
     cards = "".join(f'<a class="box third" href="{h}" style="text-decoration:none"><h2>{e(c)}</h2><p class="mute">{n:,} guides</p></a>' for h, c, n in hubs)
-    body = f"""<p class="fresh">Today: <span id="today"></span>. Rates last updated: {e(data_date)}.</p>
+    body = f"""<p class="fresh">Today: <span id="today"></span>. Rates last updated: <time id="rates-updated" datetime="{e(data_date)}">{e(data_date)}</time>.</p>
 <section class="box wide"><h1>Nayagarh service rates and WhatsApp quotes</h1><p>{e(CFG['tagline'])}</p><label for="find">Find a service and locality</label><input id="find" type="search" placeholder="Try: electrician Odagaon" autocomplete="off"><ul id="hits" aria-live="polite"></ul></section>
 <section class="box third"><h2>Towns</h2><ul>{towns}</ul></section>{cards}"""
     write("index.html", shell("index.html", CFG["brandName"], CFG["tagline"], body))
